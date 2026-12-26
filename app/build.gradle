@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Build number comes from the build server, so every new build is a newer version.
+def buildNo = (project.findProperty('buildNo') ?: '1') as Integer
+
+android {
+    namespace 'com.ismailhasan.renaldose'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.ismailhasan.renaldose'
+        minSdk 26
+        targetSdk 35
+        versionCode buildNo
+        versionName "1.0." + buildNo
+    }
+
+    // The web app in docs/ is the single source: it is packed into the APK as-is.
+    sourceSets {
+        main.assets.srcDirs += ['../docs']
+    }
+
+    // Release key is stored encrypted in signing/; the build server decrypts it with the
+    // SIGNING_PASSWORD secret. Local builds without the secret use the debug key.
+    signingConfigs {
+        release {
+            def ks = System.getenv('SIGNING_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SIGNING_PASSWORD')
+                keyAlias 'renaldose'
+                keyPassword System.getenv('SIGNING_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('SIGNING_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

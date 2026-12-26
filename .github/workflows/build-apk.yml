@@ -1,0 +1,103 @@
+name: Build RenalDose ICU app
+
+# beta branch -> TEST version (GitHub pre-release). The app's update check never offers it,
+#                so it reaches only whoever is given its download link.
+# main branch -> version for the whole team. If the same commit was already built as a test
+#                version, that exact APK is released (no rebuild). See approve.yml.
+on:
+  push:
+    branches: [main, beta]
+    paths:
+      - 'docs/**'
+      - 'app/**'
+      - '*.gradle'
+      - 'gradle/**'
+      - 'signing/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release the tested APK if this commit was approved
+        id: approved
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q ".[] | select(.prerelease and .target_commitish==\"$GITHUB_SHA\") | .tag_name" | head -1)
+          if [ -n "$TAG" ]; then
+            gh release edit "$TAG" --prerelease=false --latest
+            echo "done=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.approved.outputs.done != '1'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.approved.outputs.done != '1'
+
+      - name: Unlock signing key
+        if: steps.approved.outputs.done != '1'
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Add the SIGNING_PASSWORD secret (Settings > Secrets and variables > Actions) before building."
+            exit 1
+          fi
+          if [ ! -f signing/release.keystore.enc ]; then
+            # First build: make the app's signing key once, lock it with the SIGNING_PASSWORD secret
+            # and keep only the locked copy in the repository. Later builds reuse it, so updates install.
+            keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 \
+              -alias renaldose -keyalg RSA -keysize 4096 -validity 36500 \
+              -dname "CN=RenalDose ICU, O=Dr. Ismail Hasan" \
+              -storepass:env SIGNING_PASSWORD -keypass:env SIGNING_PASSWORD
+            mkdir -p signing
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/release.keystore" -out signing/release.keystore.enc -pass env:SIGNING_PASSWORD
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signing/release.keystore.enc
+            git commit -m "Add the app's locked signing key (made by the build server)"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing/release.keystore.enc -out "$RUNNER_TEMP/release.keystore" -pass env:SIGNING_PASSWORD
+          fi
+          echo "SIGNING_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        if: steps.approved.outputs.done != '1'
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -PbuildNo=${{ github.run_number }} :app:assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/RenalDose-ICU.apk
+
+      - uses: actions/upload-artifact@v4
+        if: steps.approved.outputs.done != '1'
+        with:
+          name: RenalDose-ICU-APK
+          path: out/*.apk
+
+      - name: Publish APK as a release (direct download link)
+        if: steps.approved.outputs.done != '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then KIND="--latest"; NOTE=""; else KIND="--prerelease"; NOTE="TEST VERSION – not yet approved for the team. "; fi
+          gh release create "$TAG" out/RenalDose-ICU.apk \
+            --title "RenalDose ICU – version 1.0.${{ github.run_number }}" \
+            --target "$GITHUB_SHA" \
+            --notes "${NOTE}RenalDose ICU – renal dose adjustment of antimicrobials in ICU. Developed by Dr. Ismail Hasan." \
+            $KIND

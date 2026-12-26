@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- kidney -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M44,30 C31,30 26,42 26,54 C26,66 31,78 44,78 C52,78 55,72 53,66 C51,61 47,58 47,54 C47,50 51,47 53,42 C55,36 52,30 44,30 Z" />
+    <!-- plus / minus: dose up or down -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M62,44 H80 M71,35 V53" />
+    <path android:strokeColor="#9ED0F0" android:strokeWidth="5" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M62,66 H80" />
+</vector>

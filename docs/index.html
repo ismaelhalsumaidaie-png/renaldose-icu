@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5F8B">
+<title>RenalDose ICU</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RenalDose ICU">
+<style>
+:root{--brand:#1F5F8B;--brand2:#2E86AB;--bg:#F2F5F9;--card:#fff;--text:#1B2430;--muted:#5B6776;--line:#DDE3EA;--warn:#B45309;--warnbg:#FFF4E5;--ok:#1E7B4F;--okbg:#E8F6EE;--hi:#E7F1FA}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 16px 12px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:20px;letter-spacing:.2px}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--brand)}
+.banner{background:var(--warnbg);border:1px solid #F5C78A;color:#7A3E06;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 10px;font-size:13px;color:var(--text);cursor:pointer}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--text)}
+.row2{display:flex;gap:6px}.row2 select{width:auto;flex:0 0 auto}
+.result{margin-top:12px;background:var(--hi);border-radius:10px;padding:10px 12px}
+.result b{font-size:22px;color:var(--brand)}
+.small{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;background:#F7F9FB;border-left:3px solid var(--brand2);padding:8px 10px;border-radius:6px;margin-top:10px;color:#34404E}
+.warn{background:var(--warnbg);border-left:3px solid var(--warn);color:#6B3A06}
+.hidden{display:none}
+#q{margin-bottom:10px}
+.cls{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 2px 6px}
+.drug{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:15px;color:var(--text);cursor:pointer}
+.drug span{font-size:12px;color:var(--muted)}
+.drug.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(31,95,139,.15)}
+.dose{background:var(--okbg);border:1px solid #BFE3CE;border-radius:12px;padding:12px;margin:6px 0 12px}
+.dose.w{background:var(--warnbg);border-color:#F5C78A}
+.dose h3{margin:0 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.dose .big{font-size:18px;font-weight:700;color:#14532D}
+.dose.w .big{color:#7A3E06}
+.dose ul{margin:4px 0 0;padding-left:18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+tr.hit td{background:var(--hi);font-weight:600}
+td.flag{color:var(--warn)}
+.sec{margin-top:14px}
+.sec h4{margin:0 0 4px;font-size:13px;color:var(--brand)}
+.sec p,.sec li{margin:2px 0;font-size:14px}
+.sec ul{margin:0;padding-left:18px}
+.src{font-size:11.5px;color:var(--muted)}
+.src a{color:var(--brand2)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#EEF2F6;color:var(--muted);margin-left:4px}
+.flagtxt{color:var(--warn);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 12px 30px}
+footer b{color:var(--text)}
+#upd{display:none;background:var(--okbg);border:1px solid #BFE3CE;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
+#upd a{color:var(--ok);font-weight:700}
+@media (max-width:420px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>RenalDose ICU</h1>
+  <p>Renal dose adjustment of antimicrobials in ICU: AKI, CKD, IHD, CRRT</p>
+</header>
+<main>
+  <div id="upd"></div>
+  <div id="review" class="banner"></div>
+
+  <section class="card" id="kidney">
+    <h2>1. Kidney function</h2>
+    <div class="tabs" id="modeTabs">
+      <button data-m="calc" class="on">Calculate CrCl</button>
+      <button data-m="crcl">CrCl known</button>
+      <button data-m="ihd">Hemodialysis</button>
+      <button data-m="crrt">CRRT</button>
+      <button data-m="pd">PD</button>
+    </div>
+
+    <div id="m-calc">
+      <div class="grid">
+        <div><label for="age">Age (years)</label><input id="age" type="number" inputmode="decimal" min="18" max="110"></div>
+        <div><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div>
+        <div><label for="wt">Actual weight (kg)</label><input id="wt" type="number" inputmode="decimal"></div>
+        <div><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal"></div>
+        <div style="grid-column:1/-1"><label for="scr">Serum creatinine</label>
+          <div class="row2"><input id="scr" type="number" inputmode="decimal" step="0.01"><select id="scrU"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></div></div>
+        <div style="grid-column:1/-1"><label for="wbasis">Weight used in Cockcroft-Gault</label>
+          <select id="wbasis"><option value="auto">Suggested (actual / ideal / adjusted)</option><option value="abw">Actual body weight</option><option value="ibw">Ideal body weight</option><option value="adj">Adjusted body weight</option></select></div>
+      </div>
+      <div class="result" id="cgOut"><span class="small">Enter age, weight, creatinine (and height for ideal or adjusted weight).</span></div>
+      <div class="note">Cockcroft-Gault: CrCl = (140 − age) × weight ÷ (72 × creatinine in mg/dL), × 0.85 if female. Ideal weight (Devine): 50 kg (male) or 45.5 kg (female) + 0.91 × (height cm − 152.4). Adjusted weight = ideal + 0.4 × (actual − ideal). Suggested weight: actual if below ideal, ideal if up to 120% of ideal, adjusted above that. Which weight to use is a clinical choice; check it yourself.</div>
+    </div>
+
+    <div id="m-crcl" class="hidden">
+      <div class="grid">
+        <div><label for="crclIn">CrCl (mL/min)</label><input id="crclIn" type="number" inputmode="decimal"></div>
+        <div><label for="wt2">Weight (kg), for mg/kg doses</label><input id="wt2" type="number" inputmode="decimal"></div>
+      </div>
+    </div>
+
+    <div id="m-ihd" class="hidden">
+      <p class="small" style="margin:0">Intermittent hemodialysis. Doses below are the dialysis doses from each source. Give doses after the session unless the drug says otherwise.</p>
+      <div class="grid" style="margin-top:8px"><div><label for="wt3">Weight (kg)</label><input id="wt3" type="number" inputmode="decimal"></div></div>
+    </div>
+
+    <div id="m-crrt" class="hidden">
+      <div class="grid">
+        <div><label for="crrtMode">Modality</label><select id="crrtMode"><option>CVVHDF</option><option>CVVH</option><option>CVVHD</option></select></div>
+        <div><label for="wt4">Weight (kg)</label><input id="wt4" type="number" inputmode="decimal"></div>
+        <div style="grid-column:1/-1"><label for="eff">Total effluent rate (mL/h)</label><input id="eff" type="number" inputmode="decimal" placeholder="e.g. 2000"></div>
+      </div>
+      <div class="result" id="crrtOut"><span class="small">Enter effluent and weight to see the dose in mL/kg/h. Most CRRT studies assume 20-35 mL/kg/h; compare your rate with each source's.</span></div>
+    </div>
+
+    <div id="m-pd" class="hidden">
+      <p class="small" style="margin:0">Peritoneal dialysis (mostly CAPD in the labels). Intraperitoneal dosing for PD peritonitis is not in this app.</p>
+      <div class="grid" style="margin-top:8px"><div><label for="wt5">Weight (kg)</label><input id="wt5" type="number" inputmode="decimal"></div></div>
+    </div>
+
+    <div class="note warn" id="akiNote">In AKI, creatinine is not at steady state, so Cockcroft-Gault (and any eGFR) is unreliable: it overestimates clearance while creatinine is rising and underestimates it during recovery. Reassess at least daily.</div>
+  </section>
+
+  <section class="card">
+    <h2>2. Drug</h2>
+    <input id="q" type="search" placeholder="Search antibiotic, antifungal, antiviral…" autocomplete="off">
+    <div id="list"></div>
+  </section>
+
+  <section class="card hidden" id="out"></section>
+</main>
+<footer>
+  <div>Developed by <b>Dr. Ismail Hasan</b></div>
+  <div id="ver" style="margin-top:4px"></div>
+  <div style="margin-top:6px">A quick reference, not a replacement for clinical judgement, the full label or your pharmacist. Sources are shown with every dose.</div>
+</footer>
+
+<script src="drugs.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const S={mode:'calc',drug:null};
+const APP_VERSION=(window.Android&&Android.version)?Android.version():'web';
+const REPO='ismaelhalsumaidaie-png/renaldose-icu';
+
+/* ---------- review banner + version ---------- */
+$('review').innerHTML=window.TABLE_REVIEWED
+  ?'Dose table reviewed by a clinical pharmacist. Table version '+TABLE_VERSION+'.'
+  :'<b>Draft table, pending clinical pharmacist review.</b> Check every dose against its source before use. Table version '+TABLE_VERSION+'.';
+$('ver').textContent='App '+APP_VERSION+' · table '+TABLE_VERSION;
+
+/* ---------- saved inputs (numbers only, no patient identifiers) ---------- */
+const FIELDS=['age','sex','wt','ht','scr','scrU','wbasis','crclIn','wt2','wt3','wt4','eff','crrtMode'];
+try{const s=JSON.parse(localStorage.getItem('rd_inputs')||'{}');FIELDS.forEach(f=>{if(s[f]!=null)$(f).value=s[f]});if(s.mode)S.mode=s.mode;if(s.drug)S.drug=s.drug}catch(e){}
+function save(){const s={mode:S.mode,drug:S.drug};FIELDS.forEach(f=>s[f]=$(f).value);try{localStorage.setItem('rd_inputs',JSON.stringify(s))}catch(e){}}
+
+/* weight fields mirror each other */
+const WF=['wt','wt2','wt3','wt4','wt5'];
+WF.forEach(f=>$(f).addEventListener('input',()=>{WF.forEach(g=>{if(g!==f)$(g).value=$(f).value});}));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+
+/* ---------- Cockcroft-Gault ---------- */
+function cg(){
+  const age=num($('age').value),wt=num($('wt').value),ht=num($('ht').value),sex=$('sex').value;
+  let scr=num($('scr').value);
+  if(scr!=null&&$('scrU').value==='umol')scr=scr/88.4;
+  if(age==null||wt==null||scr==null||scr<=0)return null;
+  let ibw=null,adj=null;
+  if(ht!=null&&ht>100){ibw=(sex==='m'?50:45.5)+0.91*(ht-152.4);adj=ibw+0.4*(wt-ibw)}
+  let basis=$('wbasis').value,w=wt,why='actual';
+  if(basis==='auto'){
+    if(ibw==null){w=wt;why='actual (enter height to compare with ideal weight)'}
+    else if(wt<ibw){w=wt;why='actual (below ideal)'}
+    else if(wt<=1.2*ibw){w=ibw;why='ideal'}
+    else{w=adj;why='adjusted (actual is over 120% of ideal)'}
+  }else if(basis==='ibw'){if(ibw==null)return{err:'Enter height to use ideal weight.'};w=ibw;why='ideal'}
+  else if(basis==='adj'){if(adj==null)return{err:'Enter height to use adjusted weight.'};w=adj;why='adjusted'}
+  let c=(140-age)*w/(72*scr);if(sex==='f')c*=0.85;
+  return{crcl:c,w,why,ibw,adj,scr};
+}
+function crcl(){
+  if(S.mode==='calc'){const r=cg();return r&&!r.err?Math.round(r.crcl):null}
+  if(S.mode==='crcl'){const c=num($('crclIn').value);return c==null?null:Math.round(c)}
+  return null;
+}
+function weight(){for(const f of WF){const v=num($(f).value);if(v)return v}return null}
+function renderKidney(){
+  if(S.mode==='calc'){
+    const r=cg();
+    if(!r)$('cgOut').innerHTML='<span class="small">Enter age, weight, creatinine (and height for ideal or adjusted weight).</span>';
+    else if(r.err)$('cgOut').innerHTML='<span class="flagtxt">'+r.err+'</span>';
+    else $('cgOut').innerHTML='CrCl <b>'+Math.round(r.crcl)+'</b> mL/min<div class="small">Using '+r.w.toFixed(1)+' kg ('+r.why+')'+(r.ibw?' · ideal '+r.ibw.toFixed(1)+' kg · adjusted '+r.adj.toFixed(1)+' kg':'')+' · creatinine '+r.scr.toFixed(2)+' mg/dL</div>';
+  }
+  if(S.mode==='crrt'){
+    const e=num($('eff').value),w=num($('wt4').value);
+    if(e&&w)$('crrtOut').innerHTML=$('crrtMode').value+' · effluent <b>'+(e/w).toFixed(1)+'</b> mL/kg/h<div class="small">'+(e/1000).toFixed(2)+' L/h · '+(e/60).toFixed(1)+' mL/min. KDIGO suggests a delivered dose of 20-25 mL/kg/h.</div>';
+    else $('crrtOut').innerHTML='<span class="small">Enter effluent and weight to see the dose in mL/kg/h. Most CRRT studies assume 20-35 mL/kg/h; compare your rate with each source\'s.</span>';
+  }
+  $('akiNote').classList.toggle('hidden',!(S.mode==='calc'||S.mode==='crcl'));
+}
+
+/* ---------- mode tabs ---------- */
+function setMode(m){
+  S.mode=m;
+  document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  ['calc','crcl','ihd','crrt','pd'].forEach(x=>$('m-'+x).classList.toggle('hidden',x!==m));
+  update();
+}
+document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+/* ---------- drug list ---------- */
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  let html='',last='';
+  DRUGS.filter(d=>!q||d.name.toLowerCase().includes(q)||d.cls.toLowerCase().includes(q)).forEach(d=>{
+    if(d.cls!==last&&!q){html+='<div class="cls">'+esc(d.cls)+'</div>';last=d.cls}
+    html+='<button class="drug'+(S.drug===d.id?' on':'')+'" data-id="'+d.id+'">'+esc(d.name)+(q?'<span>'+esc(d.cls)+'</span>':'')+'</button>';
+  });
+  $('list').innerHTML=html||'<p class="small">No match. This first version covers ICU antimicrobials only.</p>';
+  $('list').querySelectorAll('.drug').forEach(b=>b.onclick=()=>{S.drug=b.dataset.id;renderList();renderDrug();save();if($('out').scrollIntoView)$('out').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+$('q').addEventListener('input',renderList);
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function srcTag(k){if(!k||!SRC[k])return'';return'<span class="src"> ['+esc(shortName(k))+']</span>'}
+function shortName(k){const s=SRC[k];if(k.startsWith('L_'))return'FDA label';return s.t.split(/[.,]/)[0].replace(/\s+et al$/,'')+' '+s.d}
+function band(d,c){if(c==null)return null;return d.bands.find(b=>c>=b[0]&&(b[1]==null||c<=b[1]))||null}
+function bandLabel(b){return b[1]==null?(b[0]===0?'Any':'≥ '+b[0]):(b[0]===0?'≤ '+b[1]:b[0]+'–'+b[1])}
+function cellsHtml(d,b){
+  if(!d.cols)return esc(b[2]);
+  return'<ul>'+d.cols.map((c,i)=>'<li><span class="small">'+esc(c)+':</span> <b>'+esc(b[2][i])+'</b></li>').join('')+'</ul>';
+}
+
+/* ---------- drug card ---------- */
+function renderDrug(){
+  const d=DRUGS.find(x=>x.id===S.drug);
+  if(!d){$('out').classList.add('hidden');return}
+  $('out').classList.remove('hidden');
+  const c=crcl(),w=weight();
+  let top='';
+  const used=[];const use=k=>{if(k&&!used.includes(k))used.push(k)};
+  use(d.src);use(d.bandSrc);
+
+  /* the one dose for this patient */
+  if(S.mode==='calc'||S.mode==='crcl'){
+    if(c==null)top='<div class="dose w"><h3>For this patient</h3><div class="big">Enter kidney function above</div></div>';
+    else{
+      const b=band(d,c);
+      const flag=b&&b[3]===true;
+      top='<div class="dose'+(flag||d.bandWarn?' w':'')+'"><h3>For CrCl '+c+' mL/min'+(d.crclUnit?' (table in '+esc(d.crclUnit)+')':'')+'</h3>'
+        +(b?'<div class="big">'+cellsHtml(d,b)+'</div>':'<div class="big">No row in the table for this CrCl</div>')
+        +(d.bandWarn?'<div class="note warn">'+esc(d.bandWarn)+'</div>':'')+'</div>';
+    }
+  }else if(S.mode==='ihd'){
+    top='<div class="dose'+(d.ihd.warn?' w':'')+'"><h3>Intermittent hemodialysis</h3><div class="big" style="font-size:16px">'+esc(d.ihd.dose)+'</div>'+srcTag(d.ihd.src)+'</div>';use(d.ihd.src);
+  }else if(S.mode==='pd'){
+    top='<div class="dose'+(d.pd.warn?' w':'')+'"><h3>Peritoneal dialysis</h3><div class="big" style="font-size:16px">'+esc(d.pd.dose)+'</div>'+srcTag(d.pd.src)+'</div>';use(d.pd.src);
+  }else if(S.mode==='crrt'){
+    const e=num($('eff').value),ww=num($('wt4').value);
+    const rate=(e&&ww)?' at '+(e/ww).toFixed(1)+' mL/kg/h':'';
+    const sum=d.crrtSummary||null;
+    top='<div class="dose'+(d.crrtWarn?' w':'')+'"><h3>CRRT ('+esc($('crrtMode').value)+rate+')</h3>'
+      +(sum?'<div class="big" style="font-size:16px">'+esc(sum)+'</div>':'<div class="big" style="font-size:16px">See each source below</div>')
+      +(d.crrtWarn?'<div class="note warn">'+esc(d.crrtWarn)+'</div>':'')
+      +'<div class="small" style="margin-top:6px">Match your modality and effluent rate to the rows below.</div></div>';
+  }
+
+  /* vancomycin numbers */
+  let extra='';
+  if(d.calc==='vanco'&&w){
+    const lo=Math.min(3000,Math.round(w*20/250)*250),hi=Math.min(3000,Math.round(w*35/250)*250);
+    extra='<div class="note">For '+w+' kg: loading dose 20-35 mg/kg ≈ <b>'+lo+'–'+hi+' mg</b> (maximum 3,000 mg; rounded to 250 mg).'
+      +(c!=null&&(S.mode==='calc'||S.mode==='crcl')?' Label rule of thumb for CrCl '+c+': about <b>'+Math.round(15*c)+' mg/day</b> maintenance, then adjust by AUC or levels.':'')
+      +'</div>';
+  }
+
+  /* full table */
+  let tbl='<table><tr><th>CrCl (mL/min)</th>'+(d.cols?d.cols.map(x=>'<th>'+esc(x)+'</th>').join(''):'<th>Dose</th>')+'</tr>';
+  const hit=(S.mode==='calc'||S.mode==='crcl')?band(d,c):null;
+  d.bands.forEach(b=>{
+    tbl+='<tr class="'+(b===hit?'hit':'')+'"><td>'+bandLabel(b)+'</td>'
+      +(d.cols?b[2].map(x=>'<td'+(b[3]===true?' class="flag"':'')+'>'+esc(x)+'</td>').join(''):'<td'+(b[3]===true?' class="flag"':'')+'>'+esc(b[2])+'</td>')+'</tr>';
+  });
+  tbl+='</table>';
+
+  let crrtRows='<ul>'+d.crrt.map(r=>{use(r.src);return'<li><b>'+esc(r.dose)+'</b><br><span class="small">'+esc(r.cond)+'</span>'+srcTag(r.src)+'</li>'}).join('')+'</ul>';
+  use(d.ihd.src);use(d.pd.src);
+
+  const srcList=used.filter(k=>SRC[k]).map(k=>'<li>'+esc(SRC[k].t)+' — '+esc(SRC[k].d)+'. <a href="'+SRC[k].u+'" target="_blank" rel="noopener">Open</a></li>').join('');
+
+  $('out').innerHTML='<h2>'+esc(d.name)+' <span class="tag">'+esc(d.cls)+'</span></h2>'+top+extra
+   +'<div class="sec"><h4>Usual adult dose (normal renal function)</h4><ul>'+d.usual.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>'+srcTag(d.src)+'</div>'
+   +'<div class="sec"><h4>Renal dose table'+(d.crclUnit?' <span class="small">('+esc(d.crclUnit)+')</span>':'')+'</h4>'+tbl+srcTag(d.bandSrc||d.src)
+   +(d.bandNote?'<div class="note">'+esc(d.bandNote)+'</div>':'')+'</div>'
+   +'<div class="sec"><h4>Intermittent hemodialysis</h4><p'+(d.ihd.warn?' class="flagtxt"':'')+'>'+esc(d.ihd.dose)+'</p>'+srcTag(d.ihd.src)+'</div>'
+   +'<div class="sec"><h4>Peritoneal dialysis</h4><p'+(d.pd.warn?' class="flagtxt"':'')+'>'+esc(d.pd.dose)+'</p>'+srcTag(d.pd.src)+'</div>'
+   +'<div class="sec"><h4>CRRT</h4>'+(d.crrtWarn?'<p class="flagtxt">'+esc(d.crrtWarn)+'</p>':'')+crrtRows+'</div>'
+   +(d.notes.length?'<div class="sec"><h4>Notes</h4><ul>'+d.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>':'')
+   +'<div class="sec"><h4>Sources</h4><ul class="src">'+srcList+'</ul></div>';
+}
+
+function update(){renderKidney();renderDrug();save()}
+document.querySelectorAll('input,select').forEach(el=>{if(el.id!=='q')el.addEventListener('input',update)});
+
+/* ---------- update check (Android app only) ---------- */
+function newer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false}
+if(window.Android&&APP_VERSION!=='web'){
+  fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!j.tag_name)return;const v=(j.name||'').replace(/.*version\s*/i,'').trim();
+    if(v&&newer(v,APP_VERSION)){const a=(j.assets||[]).find(x=>/\.apk$/.test(x.name));
+      if(a){$('upd').style.display='block';$('upd').innerHTML='A new version ('+esc(v)+') is ready. <a href="'+a.browser_download_url+'">Download and install</a>'}}
+  }).catch(()=>{});
+}
+
+setMode(S.mode);renderList();
+})();
+</script>
+</body>
+</html>
