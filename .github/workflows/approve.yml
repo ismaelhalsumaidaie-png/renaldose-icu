@@ -26,8 +26,13 @@ jobs:
         run: |
           git fetch origin beta
           SHA=$(git rev-parse origin/beta)
-          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q ".[] | select(.prerelease and .target_commitish==\"$SHA\") | .tag_name" | head -1)
-          if [ -z "$TAG" ]; then echo "::error::There is no test version waiting for approval (or it is still being built)."; exit 1; fi
+          # Newest test build whose code matches beta (only signing/ or .github/ may have changed since).
+          TAG=""
+          for row in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name + "@" + .target_commitish'); do
+            T=${row%@*}; C=${row#*@}
+            if git merge-base --is-ancestor "$C" "$SHA" 2>/dev/null && [ -z "$(git diff --name-only "$C" "$SHA" | grep -vE '^(signing/|\.github/)')" ]; then TAG=$T; break; fi
+          done
+          if [ -z "$TAG" ]; then echo "::error::There is no test version of the current beta code waiting for approval (or it is still being built)."; exit 1; fi
           git merge --ff-only origin/beta
           git push origin HEAD:main
           gh release edit "$TAG" --prerelease=false --latest --notes "RenalDose ICU – renal dose adjustment of antimicrobials in ICU. Developed by Dr. Ismail Hasan."
